@@ -1,13 +1,17 @@
 # Azure Platform Foundation
 
-**Personal learning project** – Exploring Azure Platform Foundation patterns using Terraform
+### Goal
+The purpose of the project is to have a reusable Terraform platform for future Azure labs and landing zone work.
+The current resources form a stable core that can be expanded over time if nessecary
+
+### About this repository
+This repository serves both as personal working notes and as a public showcase of the work.
 
 ### Current Status
-This is an early-stage project I started recently to practice Infrastructure as Code concepts.
+Core foundation is finished
+Documentation is being finalized
 
-README FILE IN-PROGRESS
-
-Bootstrap OICD
+### Bootstrap OICD
 
 For CI/CD to work we have to solve the chicken-and-egg problem: GitHub Actions cannot deploy until an Azure identity already exists and already has permission, but Terraform cannot create that identity until Actions can deploy.
 
