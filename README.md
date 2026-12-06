@@ -2,14 +2,42 @@
 
 ## Goal
 The purpose of the project is to have a reusable Terraform platform for future Azure labs and landing zone work.
-The current resources form a stable core that can be expanded over time if nessecary
+The current resources form a stable core that can be expanded over time if necessary. The structure is built for extension: for example, there is currently only one alert rule, but more can be added without changing the existing architecture.
 
-## About this repository
-This repository serves both as personal working notes and as a public showcase of the work.
+## Architecture / What gets created
 
-## Current Status
-Core foundation is finished
-Documentation is being finalized
+This foundation currently deploys the following core resources:
+
+### Resource Group
+- One main resource group (`platform-dev-resource-group`)
+
+### Networking
+- Virtual Network (`10.0.0.0/16`)
+- Three subnets:
+  - App subnet
+  - Data subnet
+  - Management subnet
+- Network Security Groups (one per subnet) with basic rules:
+  - Deny inbound internet traffic to App and Data subnets
+  - Allow RDP (3389) and SSH (22) to Management subnet from a specified IP
+
+### Security
+- Key Vault (RBAC authorization enabled)
+- Role assignments:
+  - Contributor for the GitHub OIDC service principal
+  - Key Vault Secrets Officer + Reader for a specific principal
+- Azure AD security group for readers
+
+### Monitoring & Logging
+- Log Analytics Workspace
+- Storage Account for logs (with network rules)
+- Diagnostic settings for Key Vault and Storage Account
+- Action Group (currently using a webhook)
+- Budget alerts on the resource group (thresholds at 5%, 15%, 40%, 70%, 100%)
+
+### Other
+- Consistent tagging and naming convention
+- Remote state stored in a separate storage account
 
 ## Bootstrap OICD / First-time Setup
 
