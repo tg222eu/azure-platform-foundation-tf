@@ -1,7 +1,7 @@
 # Azure Platform Foundation
 
 ## Goal
-The purpose of the project is to have a reusable Terraform platform for future Azure labs and landing zone work.
+The purpose of the project is to have a reusable Terraform platform for future Azure labs and landing zone work modeled on enterprise practices.
 The current resources form a stable core that can be expanded over time if necessary. The structure is built for extension: for example, there is currently only one alert rule, but more can be added without changing the existing architecture.
 
 ## Architecture / What gets created
