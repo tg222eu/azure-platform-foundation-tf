@@ -11,23 +11,32 @@ This repository serves both as personal working notes and as a public showcase o
 Core foundation is finished
 Documentation is being finalized
 
-## Bootstrap OICD
+## Bootstrap OICD / First-time Setup
 
-For CI/CD to work we have to solve the chicken-and-egg problem: GitHub Actions cannot deploy until an Azure identity already exists and already has permission, but Terraform cannot create that identity until Actions can deploy.
+To enable GitHub Actions with OIDC we have to solve the classic chicken-and-egg problem:
+GitHub Actions cannot deploy until an Azure identity already exists with the correct permissions, but Terraform cannot create that identity until Actions can deploy.
 
-In an enterprise setup this first layer usually lives in a dedicated repo, for example azure-oidc-bootstrap. That repo would create the App Registration, federated credentials, state storage, and the first RBAC assignments. After that, every real project repo only uses the identity.
+In a real enterprise setup this bootstrap layer is usually handled in a separate repository. In this lab the initial setup was done manually in the Azure portal.
 
-In this lab I did the same job in the portal instead. Functionally it is the same bootstrap. (Dedicated repo later as a mini project?)
+### Steps performed
 
-I created App registration github-oidc-lab
+1. **App Registration**
+   - Created App Registration: `github-oidc-lab`
 
-GitHub Secrets 
+2. **Federated Credentials**
+   - Added federated identity credentials for:
+     - `repo:<owner>/<repo>:ref:refs/heads/main`
+     - `repo:<owner>/<repo>:ref:pull_request`
 
-AZURE_CLIENT_ID
-AZURE_TENANT_ID
-AZURE_SUBSCRIPTION_ID
+3. **GitHub Secrets**
+   The following secrets were added to the repository:
+   - `AZURE_CLIENT_ID`
+   - `AZURE_TENANT_ID`
+   - `AZURE_SUBSCRIPTION_ID`
 
-Federation identity
+4. **Role Assignments**
+   - The service principal was manually assigned the **Contributor** role on the target resource group (`platform-dev-resource-group`).
+   - Some role assignments that require higher privileges were handled by hardcoding the service principal’s Object ID instead of granting broad Microsoft Graph permissions (to keep the blast radius small).
 
 ![alt text](https://raw.githubusercontent.com/tg222eu/azure-platform-foundation-tf/refs/heads/main/images/federation2.png)
 
@@ -38,9 +47,9 @@ repo:<owner>@<orgId>/<repo>@<repoId>:ref:pull_request
 ```
 Best practice for this CI pattern is to register both OIDC subjects: one for main and one for pull_request. The pull_request subject is only used when a workflow is triggered by a pull request. In the workflow YAML, on: pull_request: is a reserved GitHub event. Writing it with no extra options uses the default: run on all pull requests.
 
-Configuration needed for permission
+### Required configuration in code
 
-YAML
+**GitHub Actions workflow:**
 ```
 permissions:
   id-token: write
@@ -53,11 +62,15 @@ jobs:
       ARM_USE_AZUREAD: true
 ```
 
+Terraform provider / backend:
+
 HCL
 ```
 use_azuread_auth = true
 use_oidc         = true
 ```
+
+### Additional notes
 
 Some role assignments are used (Under Security - RBAC) which needs additional permission from the app registrar. The easiest method would be to grand the app Microsoft Graph permission, but this is not best practice and would have too much large blast radious. Instead I will be hardcoding the principal_id (Object ID under properties from github-oidc-labs service principle) from github-oidc-labs 
 
